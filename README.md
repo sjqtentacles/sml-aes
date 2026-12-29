@@ -16,7 +16,7 @@ smlpkg sync
 ```sml
 (* AES-GCM authenticated encryption *)
 val key   = (* 16, 24, or 32-byte key *)
-val iv    = (* 12-byte IV *)
+val iv    = (* 12-byte IV (any non-empty length works) *)
 val aad   = "additional data"
 val pt    = "plaintext"
 
@@ -28,9 +28,9 @@ val sealed    = AesGcm.seal key iv aad pt
    (wrong key/IV/AAD or a tampered ciphertext/tag). *)
 val recovered = AesGcm.open' key iv aad sealed   (* : string option *)
 
-(* AES-CBC *)
+(* AES-CBC; no padding, so the input must be a multiple of 16 bytes *)
 val ivCbc = (* 16-byte IV *)
-val ct = AesCbc.encrypt key ivCbc pt
+val ct = AesCbc.encrypt key ivCbc "sixteen byte msg"
 val dt = AesCbc.decrypt key ivCbc ct
 
 (* AES-CTR *)
@@ -39,8 +39,11 @@ val ctCtr = AesCtr.encrypt key ivCbc pt
 (* Raw AES block — expand key once, reuse for many blocks *)
 val k128 = AesBlock.expand128 key   (* 16-byte key *)
 val k256 = AesBlock.expand256 key   (* 32-byte key *)
-val block = AesBlock.encrypt k128 pt  (* encrypts exactly 16 bytes *)
+val block = AesBlock.encrypt k128 "sixteen byte msg"  (* encrypts exactly 16 bytes *)
 ```
+
+A key, IV, block or ECB/CBC input of the wrong length raises
+`AesBlock.BadLength (what, size)`.
 
 ## Example
 
